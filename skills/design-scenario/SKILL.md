@@ -132,7 +132,7 @@ Expressions are [json-e](https://json-e.js.org/) `${ ... }`. Available context:
 Probe-type workspace functions usable from a step `call`:
 
 - **`HttpMakeRequest`** → `{ statusCode, headers, body }`.
-  Args: `baseUrl` (scheme optional, defaults to `https://`), `method` (default `GET`), `path` (default `/`), `query` (object, URL-encoded), `headers` (object), `body` (object/array JSON-serialized, string sent as-is). Typically `baseUrl`/auth `headers` live in `defaultCallArgs`.
+  Args: `baseUrl` (scheme optional, defaults to `https://`), `method` (default `GET`), `path` (default `/`), `query` (object, URL-encoded), `headers` (object), `body` (object/array JSON-serialized, string sent as-is), `bodyFile` (instead of `body`: a local file resolved from the workspace root, sent as-is; set `Content-Type` explicitly). Typically `baseUrl`/auth `headers` live in `defaultCallArgs`.
   For a **multipart upload**, set `headers.Content-Type: multipart/form-data` and make `body` an object of form fields: a string value becomes a text part, an object value becomes a file part sourced from a local `path` (resolved from the workspace root) or inline `value`, with optional `filename`/`contentType`.
 
 - **`DatabaseQueryRecords`** → array of records.
