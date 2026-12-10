@@ -112,7 +112,12 @@ For each state object, you write its JSONSchema definition to `domains/<domain>/
 
 ## Views on entities from other domains
 
-If you find that the domain needs to build a view on an entity using events from another domain, you should create a JSONSchema definition for that view. Define the properties of the entity that are needed by the domain. Follow the same guidelines as for private state management.
+If you find that the domain needs to build a view on an entity using events from another domain, you should create a JSONSchema definition for that view. Define the properties of the entity that are needed by the domain. Follow the same guidelines as for private state management, and declare the entity the view is built from at the root of the schema, as a relative path to its schema:
+
+```yaml
+causa:
+  projectionOf: ../../other-domain/entities/my-entity.yaml
+```
 
 # Database schemas
 
