@@ -18,5 +18,10 @@
   - For a non-array property, always use `$ref` inside a `oneOf`. Never use `$ref` directly in a property. Include a `type: null` in the `oneOf` only if necessary.
   - For an array property, use `items` with `$ref`. Only use `oneOf` inside `items` if elements are nullable.
 - Use `$ref` to reference other schemas, either in the same file or in other files.
+- When a property holds the identifier of an instance of another schema (a reference by ID, like a foreign key), set `causa.identifierOf` on the property:
+  - `schema`: the target schema, as a relative path like a `$ref`, e.g. `../../users/entities/user.yaml`. Point at the canonical entity, not at a projection, a DTO, or an event.
+  - `property`: the property of the target the value matches. Omit it for the target's `id`.
+  - `scope`: when the target is only identified together with other properties (e.g. a child whose key includes its parent's ID), map each of those target properties to the property of this schema holding it, e.g. `{ company: company }`, or to a dot-separated path into a nested object, e.g. `{ company: subscriber.id }`. Omit the ones the object does not hold.
+  - On an array or a map property, it applies to each value. Do not set it on a schema's own `id`, nor on a property that embeds the target through `$ref`. For a reference to one of several schemas (e.g. a `type` and an `id`), set it on the identifier property of each constraint narrowing the `type`.
 - Only use string values for enums.
 - Use `const` for string properties that must have a single specific value (e.g. in constraints).
