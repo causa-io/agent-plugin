@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+Features:
+
+- Document the `bodyFile` argument of `HttpMakeRequest` in `design-scenario`, sending a local file as the request body.
+- Document the `causa.identifierOf` extension, declaring that a property holds the identifier of an instance of another schema (its `schema`, the matched `property`, and the `scope` of composite keys), in the JSONSchema guidelines and the entity patterns of `design-model`.
+- Document the `causa.projectionOf` extension in `design-state`, declaring the entity a view on another domain's entity is built from.
+
 ## v2.1.0 (2026-09-17)
 
 Features:

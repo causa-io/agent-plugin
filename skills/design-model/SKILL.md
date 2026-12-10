@@ -102,6 +102,7 @@ Entities are defined as JSONSchema YAML files. They are located in `domains/<dom
 
 - A core business entity usually has `id`, `createdAt`, `updatedAt`, and `deletedAt` properties, with `deletedAt` being nullable.
 - If an entity has a clear and useful state machine, it is defined as a `state` property.
+- A property holding the ID of another entity declares it with `causa.identifierOf`, as described in the global JSONSchema guidelines.
 
 ## Constraints
 
