@@ -204,10 +204,10 @@ For each service, you provide:
 - A TypeScript abstract class with:
   - Method signatures with full type annotations
   - JSDoc documentation describing what each method does and which other services it calls
-  - Optional arguments defined as an `options` object in last position
+  - Required arguments are positional, and only optional ones are defined in an `options` object, in last position. An argument is optional only if every caller can omit it: a caller must not silently get a default that it should have chosen.
   - Argument names without `Id` suffix when the type already indicates it's an ID (e.g. `company: string` instead of `companyId: string`)
 
-Define methods that return a non-nullable type and throw errors for failure cases, rather than returning nullable types. This includes "skipping" operations that in some cases should not be logged as errors. The caller (e.g., a controller) can catch and handle those errors as needed.
+Define methods that return a non-nullable type and throw a named error for failure cases, rather than returning `null`, a result union, or a skip flag. This includes "not found" and "nothing to do", even when they should not be logged as errors. The caller that expects the case maps it, e.g. with `tryMap(…, toNull(…))` in a service or `@TryMap` in a controller. A failure that only a bug can cause is a plain `Error`, thrown where it is detected.
 
 Common service types are:
 
@@ -218,6 +218,8 @@ Managers are database-level services that implement CRUD operations on entities 
 ## CRUD services
 
 For simple CRUD operations on an entity, a single service is enough. Its name would usually be the name of the entity followed by `Service`, e.g. `MyEntityService`. Common method names are `create`, `update`, `get`, and `delete`. CRUD services implement additional business logic (such as validation) and call the entity manager to perform database operations.
+
+A method that mutates an entity changes one entity per call and takes the entity manager's update options: the transaction, the entity already read, and an optional version to check (`checkUpdatedAt`). The check is optional because internal callers have no version to pass, while the API controller passes the one the client sent. A loop over several entities belongs to the caller.
 
 Note that similar services may also be defined for views on entities from other domains. In this case, only `get`, `list`, or more complex query methods would be defined.
 
@@ -348,4 +350,16 @@ The handler's payload type is:
 - For `event` triggers: the event class generated from the topic's schema.
 - For non-event triggers (`task`, `cron`, etc): the class generated from the schema referenced by the trigger's `dto`, when typed. That schema is designed beforehand, alongside the trigger. Cron triggers usually have no payload.
 
-Event handler controllers should catch errors that are expected (depending on the business logic) and log them appropriately. Retryable and unexpected errors should not be caught, they will be logged (and retried if needed) automatically.
+Event handler controllers should catch errors that are expected (depending on the business logic), and log them as `info` when there is nothing to do (e.g. the entity is deleted), or as `warn` for a known limit of normal operation, even when the entity ends up failed. Error logs feed error reporting: keep them for bugs, and for failures nobody expects to happen. Retryable and unexpected errors should not be caught, they will be logged (and retried if needed) automatically.
+
+# Transactions
+
+- A write decided from reads made outside its transaction (e.g. before a call to a third party) reads again, in that transaction, every entity whose state the decision used, not only the one it writes. If a condition no longer holds, it throws: a retryable error when the work must start over, a named error the caller ignores when there is nothing left to do. The steps that start something share one transaction, and so do the writes that end it.
+- `existingEntity` is only passed for an entity read in the same transaction. A method that can read what it mutates takes IDs and reads them itself. When a caller already holds the entity in the same transaction, an optional `existing<Entity>` option spares the second read without changing the callee's signature.
+- Large edits that may not fit in a single transaction are listed in a read-only transaction (or none), and the results are streamed in batches. Each batch is processed in its own transaction, which first reads the targeted entities again, ideally in a single read to limit latency, and skips those that are no longer relevant. The entities are then modified, usually by calling a service method on each, passing the entity already read as `existing<Entity>`.
+- Gotcha: in a Spanner read-write transaction, reads do not see the transaction's own buffered mutations. This rarely matters, and calls for no precaution in general. Only when a step reads an entity that an earlier step of the same transaction wrote, pass the written entity on, or skip that read on this path.
+
+# Modules
+
+- API and event modules import modules and declare controllers. They rarely list providers. Services needed by both an API and an event module, which cannot live in the feature's module without an import cycle, go in a separate provider module that both import.
+- An entity's manager, service and query service are provided by the entity's own feature module, which exports its services, never its manager. Other features inject the entity's service. A query belongs to the query service of the entity it returns. A read by key belongs to the entity's service.
