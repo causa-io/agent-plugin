@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Features:
+
+- Consider security during design, implementation, and reviews: add questions to `build-feature`, a lens to `review-design` and `review-implementation`, and pointers to `design-api-firestore`, `design-triggers`, and `implement`.
+
 ## v2.2.0 (2026-12-22)
 
 Features:
