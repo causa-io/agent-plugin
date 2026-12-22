@@ -53,7 +53,8 @@ To enable the plugin for everyone working in a project, commit this to the proje
       "source": {
         "source": "github",
         "repo": "causa-io/agent-plugin"
-      }
+      },
+      "autoUpdate": true
     }
   },
   "enabledPlugins": {
@@ -62,9 +63,19 @@ To enable the plugin for everyone working in a project, commit this to the proje
 }
 ```
 
-Claude Code installs and enables the plugin automatically when the project is opened.
+This enables the plugin, but does not download it. Each person also trusts the folder, and installs the plugin once per clone:
 
-After the skills change upstream, refresh with `/plugin marketplace update causa`.
+```bash
+claude plugin install causa@causa --scope project
+```
+
+With `autoUpdate`, new versions are downloaded in the background during interactive sessions. It is off by default for third-party marketplaces. To update right away, run the following command, with the scope the plugin was installed at (`user` by default):
+
+```bash
+claude plugin update causa@causa --scope project
+```
+
+A new version is loaded by the next session, or by running `/reload-plugins` in an open one.
 
 ### Other agents
 
