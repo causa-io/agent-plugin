@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v2.2.0 (2026-12-22)
+
 Features:
 
 - Document the `bodyFile` argument of `HttpMakeRequest` in `design-scenario`, sending a local file as the request body.
