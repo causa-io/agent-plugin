@@ -7,6 +7,14 @@ Features:
 - Document the `bodyFile` argument of `HttpMakeRequest` in `design-scenario`, sending a local file as the request body.
 - Document the `causa.identifierOf` extension, declaring that a property holds the identifier of an instance of another schema (its `schema`, the matched `property`, and the `scope` of composite keys), in the JSONSchema guidelines and the entity patterns of `design-model`.
 - Document the `causa.projectionOf` extension in `design-state`, declaring the entity a view on another domain's entity is built from.
+- Add transaction and module guidelines to `plan-implementation`, with matching lenses in `review-implementation`, and clarify its rules on errors, method signatures, and log levels.
+- Require evidence for claims about third parties, up-to-date descriptions of changed behavior, an up-to-date base branch, and a record of the corrections made after gate 2 in `build-feature`.
+- Keep contract descriptions short, and make properties added to response DTOs and state objects `required`, in the JSONSchema guidelines.
+- Require user inputs to declare their bounds in `design-api-http`.
+- Cover failure outcomes, filter changes, and the replay of past events in `design-triggers`.
+- Cover abstractions with several planned implementations in `plan-tests`, and leave out what the database already guarantees.
+- Add test, helper extraction, and comment guidelines to `implement`.
+- Leave routine changes out of the changelog in `bump-version`.
 
 ## v2.1.0 (2026-09-17)
 

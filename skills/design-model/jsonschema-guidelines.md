@@ -5,6 +5,8 @@
 - Use `PascalCase` for object and enum names. Use `camelCase` for property names and enum values. Use `kebab-case.yaml` for file names.
 - The root schema should correspond to the name of the file, in PascalCase. For example, the schema in `my-entity.yaml` should be named `MyEntity`.
 - Always provide a `description` for objects and their properties. For enums, provide a description for each value in the enum.
+- A description says what the value means to a reader who does not know the implementation, usually in one or two sentences. It does not list every case leading to the value, how a provider or the service produces it, or why it was designed that way. Those details belong in the domain's documentation.
+- When changing an existing schema, do not append the new cases to its descriptions. If a description still holds, leave it as is. Otherwise, reword it in more general terms rather than making it longer.
 - To make a property nullable, use a `oneOf` with `null` and the actual type.
 - Date-time properties should use `type: string` with `format: date-time`.
 - UUID properties should use `type: string` with `format: uuid`.
@@ -12,6 +14,7 @@
 - Use `additionalProperties: false` for objects, unless there is a specific reason not to.
 - When creating a new schema, make all properties `required` unless there is a specific reason not to.
 - When updating an existing schema, add properties as optional (not in `required`), unless introducing a breaking change is explicitly authorized in the current context.
+- Exception: a property added to a response DTO, or to a state object stored in a table, is `required`. The rule above is about events published before the property existed, and no event carries these schemas.
 - Apply that convention silently. Do not copy explanatory comments in the examples: the examples annotate it for you, real schemas do not.
 - Store nested or reusable schemas under `$defs`. These should also follow the naming conventions, i.e. `PascalCase` for both the schema name and the title.
 - To reference a nested or reusable schema:

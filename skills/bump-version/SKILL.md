@@ -13,7 +13,7 @@ compatibility: Requires a checked-out Causa monorepo, git, and Node.js with npm.
    - `minor` for new features without breaking changes.
    - `major` for new features with breaking changes, but only if the current version is `1.0.0` or higher. Otherwise, use `minor`.
 5. Commit `package.json` and `package-lock.json` with a message like `🔖 Set version to X.Y.Z`.
-6. Update the changelog in `CHANGELOG.md` by adding a new section `## vX.Y.Z`. List the changes made, grouped by either `Features`, `Fixes`, `Chores`, or `Breaking changes`. Use only a short sentence for each item, starting with a capital letter and ending with a period. Use present tense. Use existing entries as examples.
+6. Update the changelog in `CHANGELOG.md` by adding a new section `## vX.Y.Z`. List the changes made, grouped by either `Features`, `Fixes`, `Chores`, or `Breaking changes`. Leave out routine dependency upgrades, regenerated code, changes to tests or local development tools, and tweaks that are part of another entry. Use only a short sentence for each item, starting with a capital letter and ending with a period. Use present tense. Use existing entries as examples.
 7. Commit `CHANGELOG.md` with a message like `📝 Update changelog`.
 8. Bump the service's `project.activeVersion` in `causa.yaml` to the new version as `release-X.Y.Z`, where `X.Y.Z` matches the bumped version in `package.json`.
 9. Commit `causa.yaml` with a message like `🚀 Deploy <service>-service X.Y.Z`, where the service matches the project name in `causa.yaml` and the version is the newly bumped version.

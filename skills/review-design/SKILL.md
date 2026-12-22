@@ -250,3 +250,4 @@ Do not report:
 - An event that no code in the repository consumes, or an event name that no handler filters on. Consumers are optional, may live in another domain, and may not exist yet.
 - Anything belonging to the implementation, which does not exist yet: service decomposition, method signatures, how a behavior will be tested.
 - Anything code generation, the type checker, or the linter would catch by itself.
+- A contract description that is imprecise only for an edge case. Report a description only when it would mislead a consumer, and suggest rewording it rather than adding to it.

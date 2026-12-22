@@ -192,6 +192,7 @@ The plan is a briefing, not a specification. Code that departs from it is not a 
 ## Correctness
 
 - Transactions: is every entity mutation and its event emission in the same outbox transaction? Is an optional transaction ever used directly (`options.transaction!`) instead of through `SpannerOutboxTransactionRunner.run`?
+- Decisions on a snapshot: is a write decided from reads made outside its transaction (e.g. before a call to a third party) checked again in that transaction, for every entity the decision used? Is `existingEntity` passed only for an entity read in the same transaction?
 - Interleaving: does a manager whose table has `INTERLEAVE IN PARENT` children override `updateState`? The default write is a `Replace`, and every parent update silently deletes the children, unless the override rewrites them because they derive from the parent.
 - Idempotency: what happens on a second delivery of the same event? Name the outcome.
 - Ordering: does the code depend on events arriving in order, and can they?
@@ -209,6 +210,11 @@ The plan is a briefing, not a specification. Code that departs from it is not a 
 - Are unbounded result sets read into memory where `queryBatches` was called for?
 - Is filtering done in the database, or in TypeScript after fetching more rows than needed?
 - N+1: is a query issued inside a loop over entities?
+
+## Structure against the codebase
+
+- For each new service method, query, controller and module, find the existing one of the same kind, and compare: signature, transaction handling, error handling, and which module provides and exports it. A divergence with no stated reason is a finding, and cites the precedent.
+- If an API or event module lists a provider, is there a reason for it? Does each entity's module provide its own manager and services, and export only its services?
 
 ## HTTP and event semantics
 
@@ -259,3 +265,4 @@ Do not report:
 - Performance concerns without an order of magnitude: say the row count or request rate you assumed.
 - Speculation about future requirements.
 - The same underlying defect reported once per call site. Report it once, and list the call sites as evidence.
+- A contract description that is imprecise only for an edge case. Report a description only when it would mislead a consumer, and suggest rewording it rather than adding to it.

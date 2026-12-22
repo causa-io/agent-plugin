@@ -40,7 +40,9 @@ Between waves, analyze the answers and think about implications, edge cases, and
 
 **Ask only what changes the design.** Anything answerable from the existing contracts or code is not a question — read it. Where one option is clearly conventional, do not ask: assume it, record the assumption, and move on. A batched assumption the human corrects at the gate costs less than a question that stalls the work.
 
-Read existing contracts (entities, events, APIs) in the relevant domains to understand the current state. Do not read implementation code at this stage.
+When asking the human to choose between mechanisms, include the simplest one, even if it is to do nothing. Compare each cost with that of the closest equivalent in the repository. For each edge case an option misses, say roughly how often it occurs, and what happens if it is not handled. An edge case that corrects itself, or that a user can recover from, does not justify a heavier mechanism.
+
+Read existing contracts (entities, events, APIs) in the relevant domains to understand the current state. Do not read implementation code at this stage. Before reading them, fetch the base branch and check that the working tree contains it (`git log HEAD..origin/<base>` lists nothing). If it does not, ask for a rebase first.
 
 For bug fixes, focus on: what the current incorrect behavior is, what the expected behavior is, and whether it is a contract, state, or implementation issue. Reproduce the incorrect behavior first. A bug reported by a previous session or asserted from memory is a hypothesis until reproduced.
 
@@ -123,6 +125,8 @@ Run it wherever your context does not follow — a subagent, failing that a fres
 
 Fix every `blocker` and `major` finding, then re-review. At most three rounds.
 
+A `question` about what an external system returns, or about what a stored value means to users, is only closed with new evidence (a probe, or a citation covering the exact case). Otherwise it goes to gate 1 as an open question, not as an answer.
+
 Stop and bring it to the human immediately if: a fix would contradict a recorded requirement, two fixes oscillate, or three rounds are exhausted.
 
 ## 7. Gate 1 — the reviewed design
@@ -166,6 +170,8 @@ Present:
 2. **The deviations** from the plan, and for each, whether the plan could have anticipated it.
 3. **What the review found**, and what remains open. Surface at most five open items; if there are more, the review's severity calls need revisiting rather than the list being dumped.
 
+The human's review usually continues after this gate, as a series of corrections to the code or to the commits. Append each one to `feedback.md` as it is made, in one line, with the reason if one was given, even for small refactors and renames: repeated requests of the same kind are what `improve-skills` learns the most from. Do not ask for approval again after each change.
+
 Mark the implementation item in the `requirements.md` delivery list.
 
 # Stage 3 — Close out
@@ -197,16 +203,18 @@ Tell the user that the feature has been designed, implemented, documented, and r
 
 <validation>
 
-1. The business requirements are documented, and every gap filled without asking is a numbered assumption in `requirements.md`.
+1. The business requirements are documented, and every gap filled without asking is a numbered assumption in `requirements.md`. An assumption about existing behavior (an error code, a retry, a state transition) names the contract or the code that provides it.
 2. Questions were asked in two waves, and only where the answer would change the design.
 3. Every contract the feature needs was designed, with the matching reference skill loaded.
 4. Access patterns include those arising from triggers, crons, and internal logic, not only from API endpoints.
 5. Both reviews ran in a clean context that received paths only, never the reasoning behind the work, and the isolation mechanism used was stated.
 6. Every `blocker` and `major` finding was fixed or escalated; no fix weakened a test, silenced a check, or changed a contract.
 7. The human was asked to approve exactly twice, each time on complete, already-reviewed work.
-8. Every user correction was appended to `feedback.md`.
+8. Every user correction, including those made after gate 2, was appended to `feedback.md`.
 9. `improve-skills` was invoked before concluding.
 10. The Markdown files in the work directory provide self-sufficient context, without requiring conversation history — the session may be compacted at gate 1.
+11. Every claim about a third-party system or client library that a design branch depends on cites the provider's documentation or a probe, or is labelled an inference in `requirements.md` with how it will be checked. This covers retries and timeouts, limits, the status and code of each error handled, and what the system can compute at query time. An analogy with another call of the same provider, or a rule carried over from a sibling integration, is an inference.
+12. When the feature changes what an existing property, state, enum value or event means, or when a decision changes along the way, every description of the old behavior was found by searching the domain for it, and updated: contracts (entities, DTOs, API operations, state schemas, triggers in `causa.yaml`), JSDoc, and published documentation, including on pages the feature only added a section to. Descriptions are reworded, not extended with the new case.
 
 </validation>
 

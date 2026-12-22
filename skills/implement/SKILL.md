@@ -52,7 +52,7 @@ Follow these steps when implementing a feature or bug fix:
 
 - Write the code and tests needed, covering the behaviors the design listed.
 - Do not proactively add extra features or tests beyond what was designed.
-- Closely follow existing patterns in the codebase. Before writing a new service method, type, etc., look for an existing equivalent and reuse it. When the equivalent is a private helper of a sibling class, move it to a shared module / file and use it from both. Copy only its shape and signature when the logic genuinely differs.
+- Closely follow existing patterns in the codebase. Before writing a new service method, type, etc., look for an existing equivalent and reuse it. When the equivalent is a private helper of a sibling class, move it to a shared module / file and use it from both. Copy only its shape and signature when the logic genuinely differs. Share logic, not syntax. There is no strict rule, but a function, method, type alias or constant is often not worth extracting when it has a single call site, or is only a few lines, especially if those lines only work around a quirk of the language. Write it inline, even if two or three places repeat it. Extract what names a step of the algorithm, or logic whose copies must not diverge.
 - Follow the guidelines below.
 
 5. Record what you changed your mind about:
@@ -105,7 +105,7 @@ When a work directory exists: the `## Deviations` and `## Direct tests` sections
 2. All tests pass (`npm test`).
 3. Linting is clean (`npm run lint`).
 4. Type checking passes (`npm run typecheck`), including on tests.
-5. Every behavior listed in the design is covered by a test.
+5. Every behavior listed in the design is covered by a test that fails when the rule is removed or inverted. When a rule combines several conditions, or a behavior groups several causes, each of them decides the outcome alone in at least one case.
 6. Every departure from the plan is recorded under `## Deviations`, with whether the plan could have anticipated it.
 7. No contract, database schema, or `causa.yaml` file was modified.
 8. Every user correction made during the session was appended to `feedback.md`.
@@ -140,7 +140,7 @@ Use the following commands from the domain's service folder:
 
 ## TypeScript style
 
-- Declare optional function/method parameters as a last `options` object argument.
+- Declare optional function/method parameters, and only those, as a last `options` object argument. A parameter is optional only if every caller can omit it: a caller must not silently get a default that it should have chosen.
 - Use `type` to define small reusable objects.
 - Favor object and array destructuring when relevant.
 - Prefer flat flow control with early returns/throws over nested blocks.
@@ -170,6 +170,7 @@ const result = await tryMap(
 - Use JSDoc comments for all classes, interfaces, types, enums, methods, and functions.
 - Do not use `@returns` for `void` and `Promise<void>` functions.
 - Do not use single-line comments to state the obvious. Only clarify complex logic or assumptions.
+- Comments never cite the work directory (a design section, an assumption or probe identifier, a review finding): it does not outlive the feature. State the fact itself instead. The same holds for published documentation.
 
 ## Generated code
 
@@ -189,7 +190,7 @@ Do not modify generated code manually. Rely primarily on generated code for mode
 ## NestJS
 
 - Follow the NestJS dependency injection patterns already used in the codebase.
-- All class types imported in constructors should be imported without the `type` keyword to be correctly resolved.
+- Class types used in constructors, and in the parameters of controller and handler methods (generated path, query and body classes, events, task payloads), are imported without the `type` keyword.
 
 ## Logs
 
@@ -217,6 +218,7 @@ this.logger.info({ userId }, "User created.");
 ## Transactions and entities
 
 - On create, pass every nullable entity property explicitly, as `null` when it has no value yet. `VersionedEntityManager.create` publishes only the properties it receives: an omitted one is `undefined` in the event.
+- A date written inside a transaction (e.g. a `<transition>At` property) is the transaction's timestamp, never `new Date()`, so that it matches the entity's `updatedAt` and the event's `producedAt`.
 - Most service methods should accept an optional `options` argument with an optional `transaction` property. Special option types are available for this: `SpannerOutboxTransactionOption` (read / write) and `SpannerReadOnlyStateTransactionOption` (read-only).
 - A `VersionedEntityManager` whose table has interleaved children overrides `updateState`. The default `transaction.set` is a Spanner `Replace`, which deletes the interleaved rows on every write of the parent. When the children are state of their own, call `entityManager.update(…, { upsert: true })` instead. When they are derived from the parent (e.g. index rows), keep the `Replace` and rewrite them in the same override, so parent and children are written atomically.
 - Never use an optional transaction directly, e.g. `options.transaction!.set()`. Use `SpannerOutboxTransactionRunner.run(options, (transaction) => { ... })` instead.
@@ -290,15 +292,19 @@ for await (const batch of batches) {
 ## Tests
 
 - `expect<Entity>Event` utilities test both the entity mutation and the published event. Do not write separate tests or additional entity assertions.
+- Generated `expect<Entity>UpdatedEvent` helpers match any value for the properties the event may change, unless they are passed in `updates`. When a behavior is that some of them do not change, pass their expected values explicitly.
 - Use `serializeAsJavaScriptObject` from `@causa/runtime/testing` wherever a test needs the JSON form of an entity (e.g. to compare an entity from the database with the DTO an HTTP call returned).
 - If it is expected that the service logs errors during a test case, use the `LoggingFixture` to assert those logs, otherwise the test will fail.
 - `AppFixture` only needs to declare topics for events that are emitted as part of the tests.
 - To simulate a concurrent delivery or a race, run one delivery and put the concurrent write inside the mock of the call between the pre-transaction check and the transaction (`mockImplementationOnce` on the provider client or the query the handler awaits), so the service's own guards run for real.
 - Helpers shared by several specs live in `utils.test.ts` next to them.
 - Arrange with the entity manager and the generated `make*` helpers rather than by calling another service: a service in the arrange step is under test too. Call one only when the state is much harder to recreate by hand.
+- A test's setup inserts all its entities, of any types, in one `entityManager.insert([...])` call. The generated `make*` helpers build entities without inserting them. A custom helper may do more, e.g. when an entity often needs a more complex setup.
+- Identifiers in specs are made up (`randomUUID()`, or a short value holding what the code depends on). A value read from a real account, environment or probe is evidence for the design, and does not appear in a spec.
 - Keep `it.each` arguments to simple values, or at worst a synchronous lambda returning existing fixtures. Complex arguments are a smell: simplify them, or split the cases into separate tests. The same goes for simple `it.each` values that then require complex test setup within the test body. A self-explanatory argument needs no label: drop the label tuple and give the block one fixed name. Because the arguments should be simple in the first place, this is the usual case.
 - For event controllers, only retryable errors are expected to return a `503` status code. All other responses should be `200` to acknowledge the event. (The logging fixture should be used to assert logged non-retryable errors.)
-- Prefer testing full objects instead of piling up multiple expectations on individual properties.
+- `toEqual`, and `toThrow` given an error instance, compare errors by message only. A test of an error also checks its class, and the properties it carries.
+- Prefer testing full objects instead of piling up multiple expectations on individual properties. Assert a row read back from the database with the generated `expect<Entity>` helper and the whole expected row, e.g. `{ ...before, changedProperty }`, so that a write that also changes another column fails the test.
 
 ### What each kind of test covers
 
@@ -319,9 +325,11 @@ Record each of these under `## Direct tests` in the implementation plan, with th
 
 ### Grouping and scope
 
+- One act per test: a single request, delivery, or run, followed by its assertions. A scenario of several steps becomes one test per step, each arranging directly the state the previous step leaves. One notable exception to this is testing pagination API, which makes multiple requests part of a single logical act.
 - When several inputs must each produce the same rejection (invalid values, forbidden roles), group them with `it.each`. When the cases are members of one input (rows of a batch), write one test whose input contains every kind of member and assert the whole result.
 - Parameterize only over values a rule depends on. An `it.each` over every state, role, or type for an operation that has no rule on that axis asserts a rule that does not exist. One case is enough.
 - Keep the number of successful-operation tests small. An entity mutation and its published event are verified together, in one test.
+- When a service has direct tests, the controller tests cover how each kind of outcome is handled (the state written, the event, the log level, the response or the retry), with one test per kind, not one per way the service reaches it.
 
 ### File naming
 
