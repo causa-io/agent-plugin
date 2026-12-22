@@ -131,7 +131,7 @@ Database schemas are Spanner DDL statements stored in `domains/<domain>/spanner/
 - Only define indexes for query patterns that are actually needed by services.
 - Do not add a trailing semicolon at the end of the file, only to separate statements.
 - Generated columns of type `STRING` must always use `STRING(MAX)`.
-- A column added to a table that already holds rows is `NOT NULL` with a `DEFAULT`, so the `ALTER` backfills them. This follows from the matching JSONSchema property being optional rather than nullable: optional is about events published before the property existed, not about the column. A property that is genuinely nullable maps to a nullable column instead, usually with no default, so it defaults to `NULL`.
+- A column added to a table that already holds rows is `NOT NULL` with a `DEFAULT`, so the `ALTER` backfills them. This holds whether the matching JSONSchema property is optional (an entity) or `required` (a state object): optional is about events published before the property existed, not about the column. A property that is genuinely nullable maps to a nullable column instead, usually with no default, so it defaults to `NULL`.
 - Tables holding entities or projections with a `deletedAt` property should define a row deletion policy, e.g. `ROW DELETION POLICY (OLDER_THAN(deletedAt, INTERVAL 1 DAY))`, so soft-deleted rows are eventually removed.
 - A child table that is always read alongside its parent can be interleaved, e.g. `INTERLEAVE IN PARENT MyEntity ON DELETE CASCADE`.
 

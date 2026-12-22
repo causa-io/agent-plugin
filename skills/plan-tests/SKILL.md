@@ -98,12 +98,15 @@ Two kinds of behavior:
 - Logic whose existence and shape are not known until the code is written. A helper that turns out to need a dozen branches deserves direct tests, but nobody could have listed it here. That call belongs to whoever writes the code, and is audited during review.
 - Coverage of code paths that no contract and no requirement asks for.
 - **Behavior that already works and is not changing.** A feature that adds a property to an existing operation does not re-list that operation's authentication, its `404`, or its happy path. List what the change adds, alters, or breaks. Where a reader would expect to see something that is genuinely unaffected, name it under a short "deliberately not covered" heading, so an omission reads as a decision rather than a gap.
+- What the database already guarantees, e.g. that concurrent transactions do not overwrite each other's changes. A race that the feature's own code handles does belong on the list.
 
 ## Level
 
 Most behaviors on the list are covered at the contract level, by testing the HTTP API or the event handlers. That is the default and it does not need stating.
 
 Some listed behaviors are better covered directly, because a contract-level test would reach them only incidentally. When a rule on the list is one of those — a specified computation, a retry policy — say so on its line, in three or four words. It is a hint about where the behavior is best observed, not a test design.
+
+When the design introduces an abstraction with one implementation now and more planned (a provider, a plug-in), the contract-level lines are covered with a fake of the abstraction, and each implementation gets its own lines, covered directly against the interface.
 
 Beyond the list, more direct tests usually turn out to be warranted once the code exists. Those are decided by whoever writes the code and audited during review, and the shapes that call for them are worth knowing in advance:
 

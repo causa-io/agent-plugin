@@ -91,8 +91,9 @@ OpenAPI files should not define any DTO schemas directly. All schemas must be de
 - Endpoint paths and query parameters should use camelCase.
 - All bodies and responses should use `application/json`.
 - Set an `operationId` for each operation, using camelCase and the format `<entity><Action>`, e.g. `companyCreate`.
-- Provide a brief `summary` and a longer `description`, including details about permissions and access control.
+- Provide a brief `summary`, and a `description` saying what the operation does for the caller, and who can access it. Keep it short, following the same rules as JSONSchema descriptions.
 - In `responses`, use `oneOf` with `$ref` when several response schemas are possible, especially for errors.
+- Every user-supplied input declares its bounds, copied from its equivalent elsewhere in the domain: the `minimum`, `maximum` and `default` of a `limit`, the maximum length of a text field, `minLength: 1` for a value forwarded into a URL path, and a maximum for a list or a number that scales the work (depth, number of items, calls to a third party). The generator does not enforce these bounds, so the behaviors to cover list them.
 
 ## CRUD operations guidelines
 
@@ -138,4 +139,4 @@ Follow these guidelines when choosing the response code for an error:
 
 ## Example
 
-Read `./api-example.yaml` for an example of an OpenAPI file. Read `./entity-example.yaml` for an example of a DTO file.
+Read `./api-example.yaml` for an example of an OpenAPI file. Read `./entity-example.yaml` for an example of the JSONSchema structure DTO files follow. It is an entity: its comment on properties added later does not apply to response DTOs, where they are `required`.

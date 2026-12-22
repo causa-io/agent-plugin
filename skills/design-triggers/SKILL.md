@@ -143,6 +143,11 @@ Never let the filter carry a condition the handler then assumes. A handler that 
 - Equality and inequality are both available, e.g. `attributes.eventName != "myEntityDeleted"`.
 - Add a filter when the handler would otherwise be woken by events it immediately discards, especially on a high-volume topic. Omit it when the handler acts on most of the topic's names, where it buys nothing.
 - Every name in a filter must exist in the topic's event name enum. A filter matching a name that no longer exists silently stops delivering.
+- Changing the filter of an existing trigger replaces its subscription: the events it still held, and those published until the new one exists, are lost. Usually, do not add a second trigger to avoid it: change the filter, and replay the lost events if they matter. Present the risk to the human (which events could be lost, and what happens until they are replayed), as a safer transition may be needed when the consequences are high.
+
+## Replaying past events
+
+When a change makes a handler miss events (a replaced subscription, a renamed event), and handling them late is acceptable, prefer deploying it at once and replaying them with `cs events backfill` over transition code (several event names in a filter, staged deployments). The handler must be idempotent. The design gives the query selecting the events, the command, and when to run it relative to the deployment. These steps go in the pull request's description.
 
 ## Choosing a trigger type
 
@@ -151,3 +156,9 @@ Never let the filter carry a condition the handler then assumes. A handler that 
 - **Cron** — the work is driven by time rather than by anything that happened: expiry, reconciliation, cleanup of rows nothing else will delete.
 
 Work that is triggered by an event but must be delayed is usually both: the handler consumes the event and schedules a task.
+
+## Failure outcomes
+
+Only a retryable error makes the runtime deliver an event again. Any other error is logged, and the event is acknowledged.
+
+- State the outcome of the errors that retrying cannot fix. They are never retried indefinitely, and an entity in an in-progress state moves to one that its owner, or a cleanup, can act on (e.g. `failed`).
