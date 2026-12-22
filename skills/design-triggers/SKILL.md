@@ -23,6 +23,7 @@ To design or update triggers:
    - Which events must the service react to, and from which domains? Read those event schemas to know the payload and the available event names.
    - Is there work that must run later, at a time the caller chooses? That is a task.
    - Is there work that must run on a schedule — expiry, reconciliation, cleanup? That is a cron.
+   - Does the feature store data about a user, including derived data? The domain must react to the user's deletion. If the data already exists, handle the users already deleted (see "Replaying past events").
 3. For each trigger, decide whether the handler needs only a subset of a topic's event names, and write the corresponding filter.
 4. Learn the global JSONSchema guidelines in `./jsonschema-guidelines.md`.
 5. For each task trigger, design its payload as a JSONSchema in `domains/<domain>/tasks/<name>.yaml`, following those guidelines. Cron triggers usually have no payload; event triggers are typed from the topic's event schema.

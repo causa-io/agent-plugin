@@ -215,6 +215,8 @@ this.logger.info("Starting process.");
 this.logger.info({ userId }, "User created.");
 ```
 
+- Do not log secrets. Signed URLs are credentials, and can be logged without an explicit call, e.g. through the request URL or the `location` header of a redirect.
+
 ## Transactions and entities
 
 - On create, pass every nullable entity property explicitly, as `null` when it has no value yet. `VersionedEntityManager.create` publishes only the properties it receives: an omitted one is `undefined` in the event.
@@ -239,6 +241,7 @@ this.logger.info({ userId }, "User created.");
 ## Payloads from other services
 
 - Parse a response received from another service (or a third party with a generated model) with `parseObject(GeneratedClass, payload, { forbidNonWhitelisted: false })`. The generated class validates the shape and revives dates. The option tolerates properties the producer adds.
+- Limit the memory and time spent parsing untrusted files.
 
 ## SQL
 

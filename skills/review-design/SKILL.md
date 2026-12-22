@@ -216,11 +216,22 @@ This lens is why the design stage owns indexes: the queries are known here, so t
 - Is each handler's lookup listed as an access pattern?
 - What happens when the same event is delivered twice? The design should answer this per trigger.
 
+## Security
+
+A security finding names the attacker (e.g. anonymous, new account, former member, admin), what they do, and what they gain. Check first whether the framework, a generated decorator, or a Terraform module already prevents it. Sharing that may be intended is a `question`, whose answer belongs in `requirements.md`. When the severity depends on how a vendor or a frontend behaves, state it as something to check, not as a fact.
+
+- Access that ends: when access comes from a relationship what remains once it ends? Look at rules based on a past fact (created by, uploaded by), and on token claims, which are stale until the token expires. If the design accepts a delay, can it be used to make the access permanent? Reads can often tolerate one, operations granting access should not.
+- Every path to the same data: does a rule on an entity also hold for lists and their filters, Firestore, search indexes, etc? Does data derived from restricted content keep its restrictions?
+- Actions affecting someone else: can a caller act under another user's name, or add someone to something they did not ask for?
+- Removal: when removing access depends on an event handler or a third party, what happens if it fails?
+- Deleted users: does every domain keeping data about them, including derived data, react to the deletion?
+- Shared resources: can one user stop the service for everyone, by exhausting a queue, a third-party quota, etc?
+
 ## Behaviors to cover
 
 - Does every error response declared in the API have a line?
 - Does every state transition have a line, including the event it emits?
-- Does every operation have an authentication line, and an authorization line where ownership or roles apply?
+- Does every operation have an authentication line, and an authorization line where ownership or roles apply? Does every authorization or validation rule stated in a contract have a line?
 - Does every trigger have a line for its successful path and for a duplicate delivery?
 - For a bug fix: is there a line describing the behavior that is broken today?
 - Does every rule the requirements or a third-party's documentation define have a line — a computation, a threshold, a retry policy? These have no endpoint or event to make them visible, so they are the ones the list omits.
