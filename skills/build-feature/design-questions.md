@@ -17,6 +17,7 @@ which sections of wave 2 are relevant at all — and which design reference skil
 - [Wave 2 — state and access patterns](#wave-2--state-and-access-patterns)
 - [Wave 2 — triggers](#wave-2--triggers)
 - [Wave 2 — external systems](#wave-2--external-systems)
+- [Wave 2 — security](#wave-2--security)
 - [Bug fixes](#bug-fixes)
 - [Questions never worth asking](#questions-never-worth-asking)
 
@@ -92,6 +93,18 @@ Everything here changes which surfaces exist, and therefore which references get
 - If a local write succeeds and the external call then fails, what state is the entity left in?
 - Are there credentials or configuration the deployment needs?
 - How was each claim about the third party established? Assumptions should rest on the provider's documentation for the exact request shape, or on a probe against the real API, never on memory. A claim from memory is an assumption to record, and one to verify before the design stage ends.
+
+## Wave 2 — security
+
+These do not depend on a surface. They apply as soon as the feature exposes data, or lets a user act.
+
+- What gives access: a role, or a relationship (member, author, uploader)? What happens when it ends?
+- Can a caller, even with a new account, affect someone else: email an arbitrary address, act under
+  another user's name, add them to something?
+- What proves an identity? Is the email address verified? Is a link or callback (OAuth, invite) tied
+  to the user who started the flow?
+- When a user is deleted, which data about them must go, including derived data?
+- Can one user stop the service for everyone, by exhausting a queue, a third-party quota, etc?
 
 ## Bug fixes
 

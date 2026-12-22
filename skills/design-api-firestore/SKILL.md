@@ -131,7 +131,7 @@ Security rules control access to Firestore collections. They are defined in `dom
 ## Guidelines
 
 - Security rules should only define `read` access. Firestore writes go through the backend via HTTP APIs.
-- Write rules should only be added if explicitly requested for a specific use case.
+- Write rules should only be added if explicitly requested for a specific use case. They check the owner, and the sizes and dates of what is written.
 - Use the helper functions defined in `domains/common/firestore/firestore.rules` (or other domain rule files) for common patterns:
   - `isAuthenticated()` - Check if the caller is authenticated.
   - `isAuthenticatedAs(id)` - Check if the caller is a specific user.

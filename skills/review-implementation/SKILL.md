@@ -222,12 +222,23 @@ The plan is a briefing, not a specification. Code that departs from it is not a 
 - Do event handlers return `503` only for retryable errors, and `200` otherwise, so that non-retryable failures do not loop forever?
 - Are endpoints public only where the OpenAPI specification marks them public?
 
+## Security
+
+A security finding names the attacker (e.g. anonymous, new account, former member, admin), what they do, and what they gain. Check first whether the framework, a generated decorator, or a Terraform module already prevents it. Sharing that may be intended is a `question`, whose answer belongs in `requirements.md`. When the severity depends on how a vendor or a frontend behaves, state it as something to check, not as a fact.
+
+- Rules stated but not enforced: for each authorization or validation rule in a contract or the documentation, which code enforces it, and which test checks that it refuses?
+- Access that ends: is access checked against the current relationship, rather than a past fact or a token claim that may be stale? Does it matter for this case?
+- Every path to the same data: does the rule hold for each path the code adds (list, filter, search index, etc)?
+- Untrusted content (files, messages, web pages, LLM output): is parsing limited in memory and time? Run the function on a crafted input to find out.
+- Failing closed: does a missing key or setting prevent startup, rather than skip a check? When a handler removes access, are transient errors retried, and others logged as errors?
+- Terraform and CI: are roles granted on the resource rather than the project, and what else do they allow? Does a public entry point share the service account of a more powerful service? Are keys separate per environment and service, and secrets marked as `sensitive`?
+
 ## Logging
 
 - Is the `Logger` injected from `@causa/runtime/nestjs`, with the context set in the constructor?
 - Do controllers call `logger.assign` early, so that every log of the request carries the entity id?
 - Are messages plain sentences, with context passed as an object rather than interpolated?
-- Is anything sensitive being logged: tokens, credentials, personal data?
+- Is anything sensitive being logged: tokens, credentials, signed URLs, personal data?
 
 ## Tests
 
